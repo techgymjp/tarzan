@@ -225,3 +225,12 @@ body.app .panel { max-height: calc(100vh - 82px); }
 .storeLink { color: #9cd2ff; font-size: 14px; font-weight: 700; }
 .storeLink[hidden] { display: none; }
 .storeSep { margin: 0 8px; opacity: 0.5; }
+/* トップ画面の言語の選択 */
+.langRow { justify-content: center; margin: 10px 0 0; }
+#langSel { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 4px 8px; font-size: 14px; }
+#langSel option { color: #000; }
+/* アラビア語 (右から左): 画面 (トップ・結果など) は右から左に並べるが、プレイ中の表示とボタンの配置は他の言語と同じにする。
+   表示の中の文字だけは、それぞれの向きで正しく並ぶようにする */
+[dir="rtl"] #hud, [dir="rtl"] #touch { direction: ltr; }
+[dir="rtl"] #hud #navText, [dir="rtl"] #hud #area, [dir="rtl"] #hud #toast, [dir="rtl"] #hud #oniDist, [dir="rtl"] #hud #groundTip,
+[dir="rtl"] #hud #oni, [dir="rtl"] #hud .floater, [dir="rtl"] #touch button { unicode-bidi: plaintext; }

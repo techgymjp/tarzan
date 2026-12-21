@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- この言語の端末で、ホーム画面に表示するアプリ名 -->
+    <string name="app_name">Đu dây Tokyo</string>
+    <string name="title_activity_main">Đu dây Tokyo</string>
+</resources>

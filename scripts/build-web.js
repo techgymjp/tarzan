@@ -27,7 +27,10 @@ if (process.env.APP_BUILD === '1') {
   strip('index.html', /[ \t]*<!-- web-only[\s\S]*?<!-- \/web-only -->\n?/g);
   strip('js/main.js', /[ \t]*\/\/ web-only:start[\s\S]*?\/\/ web-only:end\n?/g);
   strip('js/i18n.js', /[ \t]*\/\/ web-only:start[\s\S]*?\/\/ web-only:end\n?/g);
-  for (const rel of ['index.html', 'js/main.js', 'js/i18n.js']) {
+  // 言語ごとの文字のファイル (Google Play・App Store へのリンクの文言)
+  const langs = fs.readdirSync(path.join(out, 'js', 'lang')).filter((f) => f.endsWith('.js')).map((f) => `js/lang/${f}`);
+  for (const rel of langs) strip(rel, /[ \t]*\/\/ web-only:start[\s\S]*?\/\/ web-only:end\n?/g);
+  for (const rel of ['index.html', 'js/main.js', 'js/i18n.js', ...langs]) {
     const text = fs.readFileSync(path.join(out, rel), 'utf8');
     if (/play\.google\.com|apps\.apple\.com|web-only|location\.search|storeLink/.test(text)) {
       console.error(`${rel} に Web 版だけの部分が残っています`);

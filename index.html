@@ -61,6 +61,7 @@
     <!-- web-only: Google Play・App Store へのリンク (アプリには入れない) -->
     <p class="storeRow"><a class="storeLink" id="storeLinkTitle" hidden href="https://play.google.com/store/apps/details?id=jp.techgym.tarzan" target="_blank" rel="noopener" data-i18n="storeLink">📱 Android アプリ版（Google Play）</a><span class="storeSep">｜</span><a class="storeLink" id="storeLinkIosTitle" hidden href="https://apps.apple.com/jp/app/id6830502758" target="_blank" rel="noopener" data-i18n="storeLinkIos">📱 iPhone アプリ版（App Store）</a></p>
     <!-- /web-only -->
+    <div class="row langRow"><span class="label" data-i18n="langLabel">言語 / Language</span><select id="langSel" aria-label="Language"></select></div>
     <div id="legal" class="legal">
       <span id="buildInfo"></span>
       <a href="https://techgym.jp/privacy-policy/" id="privacyLink" target="_blank" rel="noopener" data-i18n="privacy">プライバシーポリシー</a>
@@ -83,10 +84,6 @@
       </div>
       <span class="label">BGM</span>
       <div class="seg" id="bgmSel"><button data-v="on" class="on">ON</button><button data-v="off">OFF</button></div>
-    </div>
-    <div class="row">
-      <span class="label" data-i18n="langLabel">言語 / Language</span>
-      <div class="seg" id="langSel"><button data-v="ja">日本語</button><button data-v="en">English</button></div>
     </div>
     <div class="row small">
       <button class="link" id="dexBtn" data-i18n="dexBtn">ビル図鑑を見る</button>

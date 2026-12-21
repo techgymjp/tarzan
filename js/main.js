@@ -12,14 +12,12 @@ import { addSensoji, addAsahi, addUeno, addOchanomizu, addTokyoStation, addAkasa
 import { Oni, CATCH_RADIUS } from './oni.js';
 import { CITY } from './city-data.js';
 import { WATER } from './water-data.js';
-import { LANG, setLang, t, tr, nm, applyStatic } from './i18n.js';
+import { LANG, LANGS, setLang, t, tr, nm, mt, ms, applyStatic } from './i18n.js';
 import { addTokyoTower, addDiet, addSkytree, addFuji, addDistant, BAY, addTechGym, addTokyoDome, addBudokan, addImperialPalace, addTogu, addPalaceGates } from './landmarks.js';
 
 const $ = (id) => document.getElementById(id);
 applyStatic();
 // ステージ名・説明 (英語のときは英語)
-const mt = (m) => (LANG === 'en' && m.en ? m.en.title : m.title);
-const ms = (m) => (LANG === 'en' && m.en ? m.en.sub : m.sub);
 // 結果のシェアに付ける紹介記事の URL
 const SHARE_URL = 'https://techgym.jp/column/claude-code-game-tarzan/';
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -727,6 +725,7 @@ function startGame(m) {
   showScreen(null);
   $('hud').classList.remove('hidden');
   $('touch').classList.toggle('hidden', !isTouch);
+  fitBtn($('tJump')); fitBtn($('tRope'));
   $('rings').classList.toggle('hidden', game.mode !== 'mission');
   $('timer').classList.toggle('hidden', game.mode !== 'mission');
   $('nav').classList.toggle('hidden', game.mode !== 'mission');
@@ -1588,7 +1587,7 @@ for (const id of ['storeLinkTitle', 'storeLinkHow', 'storeLinkIosTitle', 'storeL
 // web-only:end
 // トップ画面の下に、バージョン (アプリ版)・プライバシーポリシー・広告の設定 (EU など) を出す
 if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('buildInfo').textContent = window.APP_VERSION;
-if (LANG === 'en') $('privacyLink').href = 'https://techgym.jp/privacy-policy-en/';
+if (LANG !== 'ja') $('privacyLink').href = 'https://techgym.jp/privacy-policy-en/';
 Ads.initDone.then(() => { if (Ads.privacyOptionsRequired) $('adPrivacy').hidden = false; });
 $('adPrivacyLink').addEventListener('click', (e) => { e.preventDefault(); Ads.showPrivacyOptions(); });
 
@@ -1616,10 +1615,15 @@ document.addEventListener('visibilitychange', () => {
 });
 document.querySelectorAll('#tod button').forEach((b) => { b.onclick = () => applyTod(b.dataset.v); });
 // 言語 (切り替えるとページを読み直す)
-document.querySelectorAll('#langSel button').forEach((b) => {
-  b.classList.toggle('on', b.dataset.v === LANG);
-  b.onclick = () => { if (b.dataset.v !== LANG) setLang(b.dataset.v); };
-});
+{
+  const sel = $('langSel');
+  for (const [code, name] of LANGS) {
+    const o = document.createElement('option');
+    o.value = code; o.textContent = name; o.selected = code === LANG;
+    sel.appendChild(o);
+  }
+  sel.onchange = () => { if (sel.value !== LANG) setLang(sel.value); };
+}
 
 function setBgm(on) {
   bgmOn = on;
@@ -1630,6 +1634,17 @@ function setBgm(on) {
 document.querySelectorAll('#bgmSel button').forEach((b) => { b.onclick = () => setBgm(b.dataset.v === 'on'); });
 setBgm(bgmOn);
 
+// 丸いボタンの文字: 言語によっては長いので、入りきらなければ文字を小さくする (文字が変わったときだけ測る)
+function fitBtn(el) {
+  el.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth && size > 9) { size -= 1; el.style.fontSize = size + 'px'; }
+}
+function setBtnText(el, text) {
+  if (el.textContent === text) return;
+  el.textContent = text;
+  fitBtn(el);
+}
 // スマホで重いときは、描く解像度を自動で下げる。解像度を変えると描く場所を作り直すので一瞬止まる。
 // 何度も上げ下げしないよう、下げるのは 4 秒ごとに少しずつ、一度下げたらそのあとは上げない
 const PR_MAX = Math.min(devicePixelRatio, isTouch ? 1 : 2), PR_MIN = Math.min(PR_MAX, isTouch ? 0.6 : 1);
@@ -1792,7 +1807,7 @@ function update(dt) {
   $('groundTip').classList.toggle('hidden', !canGrab || game.countdown > 0); // カウントダウン中は数字と重なるので出さない
   $('groundTip').textContent = isTouch ? t('grabTouch') : t('grabPC');
   $('tRope').classList.toggle('ready', canGrab);
-  $('tRope').textContent = player.rope ? t('release') : t('grab');
+  setBtnText($('tRope'), player.rope ? t('release') : t('grab'));
 
   // 影
   const f = city.floorAt(player.p.x, player.p.z, player.p.y + 0.1);
