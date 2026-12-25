@@ -19,7 +19,7 @@ const $ = (id) => document.getElementById(id);
 applyStatic();
 // ステージ名・説明 (英語のときは英語)
 // 結果のシェアに付ける紹介記事の URL
-const SHARE_URL = 'https://techgym.jp/column/claude-code-game-tarzan/';
+const SHARE_URL = 'https://techgymjp.github.io/tarzan/';
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 if (isTouch) document.body.classList.add('touch');
 // Android アプリ (Capacitor) で動いているか。Web 版では Capacitor がないので何もしない
@@ -836,7 +836,11 @@ function gameOver() {
   $('resBody').innerHTML = `${mt(m)}<br>${game.mode === 'mission' ? t('resCaughtMission', { i: game.ringIdx, n: rings.length, t: fmt(game.t) }) : t('resCaughtFree', { n: dex.size, total: DEX_ALL.length })}<br>
     ${t('resScore', { s: score })}<br>
     ${t('resCaughtStats', { c: game.maxCombo, l: game.landings, v: Math.round(game.maxSpeed * 3.6) })}${game.revives ? `<br>${t('revivedN', { n: game.revives })}` : ''}`;
-  if (game.revives) game.shareText += t('revivedShare', { n: game.revives });
+  // 復活した回数は、末尾のハッシュタグの前に入れる
+  if (game.revives) {
+    const rv = t('revivedShare', { n: game.revives });
+    game.shareText = /( #\S+)+$/.test(game.shareText) ? game.shareText.replace(/( #\S+)+$/, (h) => rv + h) : game.shareText + rv;
+  }
   // アプリ版: 捕まった様子を見届けてから「広告を見て続ける」を出す (1ゲーム REVIVE_MAX 回まで)
   if (Ads.canReward && game.revives < REVIVE_MAX) {
     setTimeout(() => { if (game.state === 'result') offerRevive(); }, REVIVE_DELAY * 1000);
